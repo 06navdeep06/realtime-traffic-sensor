@@ -1,4 +1,4 @@
-# 🚦 AI-Powered Traffic Management System
+#  AI-Powered Traffic Management System
 
 ### Installation
 
