@@ -1,6 +1,6 @@
 #  AI-Powered Traffic Management System
 
-### Installation
+
 
 1. Clone the repository:
    ```bash
