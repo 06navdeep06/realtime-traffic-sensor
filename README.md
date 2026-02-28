@@ -91,7 +91,7 @@
    
    This will generate a timestamped log file with detailed simulation information.
 
-## 🛠 Project Structure
+##  Project Structure
 
 - `dashboard.py`: Streamlit web interface for the traffic simulation
 - `simulation.py`: Core simulation logic and vehicle management
