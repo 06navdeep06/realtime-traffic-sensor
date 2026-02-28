@@ -61,7 +61,7 @@
    
    Note: Make sure to add `.env` to your `.gitignore` to keep your API key secure.
 
-## 🏃‍♂️ Running the Application
+##  Running the Application
 
 ### Web Dashboard
 
