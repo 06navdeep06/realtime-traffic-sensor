@@ -429,7 +429,7 @@ def get_edge_midpoints(G):
 
 if __name__ == '__main__':
     city = "Patan, Nepal"
-    api_key = "tEZ8WgFXLuAuDjHmB3AB5y89ue31PsGL"  # Your TomTom API key
+    api_key = os.getenv("TOMTOM_API_KEY")  # set TOMTOM_API_KEY in your environment
 
     try:
         # Get the road network graph
