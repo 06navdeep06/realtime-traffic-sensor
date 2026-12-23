@@ -181,6 +181,10 @@ class Simulation:
                             self.vehicles[vehicle_id] = Vehicle(
                                 vehicle_id=vehicle_id, 
                                 source=source, 
+                                destination=destination, 
+                                path=path, 
+                                start_step=self.step_count
+                            )
                             return
                     except nx.NetworkXNoPath:
                         pass

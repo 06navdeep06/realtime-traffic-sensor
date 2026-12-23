@@ -76,8 +76,11 @@ class QLearningAgent:
             logger.warning("No path provided for Q-table saving")
             return
             
+        try:
             # Create directory if it doesn't exist
-            os.makedirs(os.path.dirname(path), exist_ok=True)
+            directory = os.path.dirname(path)
+            if directory:
+                os.makedirs(directory, exist_ok=True)
             
             # Convert tuple keys to strings for JSON compatibility
             str_keys_q_table = {}
