@@ -1,104 +1,81 @@
-#  AI-Powered Traffic Management System
+# AI traffic signal control
 
+A traffic simulator whose junctions are controlled by reinforcement learning. Each signal is a
+Q-learning agent that watches congestion on the roads feeding into it and learns which approach to
+turn green, instead of following a fixed timetable. On a synthetic grid it clears traffic markedly
+faster than fixed-time signals.
 
+The road network can come from either place:
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/06navdeep06/realtime-traffic-sensor.git
-   cd realtime-traffic-sensor
-   ```
+- **a synthetic grid** — no API key, no internet, used by the tests and the benchmark;
+- **a real city** from OpenStreetMap via OSMnx, with live congestion from the TomTom API.
 
-2. Create and activate a virtual environment (recommended):
-   ```bash
-   # On Windows
-   python -m venv venv
-   .\venv\Scripts\activate
-   
-   # On macOS/Linux
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
+## See it work, with nothing to set up
 
-3. Install the required packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
-   
-   For development, also install:
-   ```bash
-   pip install -r requirements-dev.txt
-   ```
+Only `networkx` and `numpy` are needed for this part.
 
-### Development Setup
+```bash
+pip install networkx numpy
+python benchmark.py
+```
 
-1. Install pre-commit hooks for code quality:
-   ```bash
-   pre-commit install
-   ```
+```
+4x4 grid - 60 vehicles - 400 steps - mean of 3 runs
 
-2. Run tests:
-   ```bash
-   python -m pytest tests/
-   ```
+controller    avg trip time   completed  unfinished
+fixed-time            31.54        60.0         0.0
+q-learning             7.56        60.0         0.0
 
-3. Run the debug script to test the simulation:
-   ```bash
-   python debug_simulation.py
-   ```
+Q-learning trips are 76% faster than fixed-time on this run.
+```
 
-### Environment Setup
+Both controllers drive the same vehicles over the same roads; only the signals differ. Try a bigger
+map: `python benchmark.py --grid 6x6 --vehicles 120 --steps 600 --seeds 5`.
 
-1. Copy the example environment file and update with your API key:
-   ```bash
-   copy .env.example .env
-   ```
-   
-2. Edit the `.env` file and add your TomTom API key:
-   ```
-   TOMTOM_API_KEY=your_api_key_here
-   DEBUG=False
-   ```
-   
-   Note: Make sure to add `.env` to your `.gitignore` to keep your API key secure.
+## How it works
 
-##  Running the Application
+| File | Role |
+|------|------|
+| `rl_agent.py` | Tabular Q-learning: epsilon-greedy choice, Bellman update, save/load. |
+| `traffic_signal.py` | One signal = one agent. State is each approach's congestion, discretised; the reward is the negative queue on the red approaches. |
+| `fixed_time.py` | The baseline: each approach gets a green turn in order, ignoring traffic. |
+| `simulation.py` | Vehicles take shortest paths and stop at red lights; reports average trip time. |
+| `grid_network.py` | The synthetic grid, and the feedback that turns vehicle load into congestion. |
+| `benchmark.py` | Runs the two controllers head to head and reports the difference. |
+| `road_network.py` | The real-city path: OpenStreetMap geometry plus live TomTom congestion. |
+| `dashboard.py` | A Streamlit map of a real city, updating as the signals learn. |
 
-### Web Dashboard
+The agent's state at a junction is the congestion on each incoming street, each bucketed into four
+levels. It is rewarded for keeping the queues on the *other* approaches short, so over a run it
+learns to favour the busy direction.
 
-1. Start the Streamlit dashboard:
-   ```bash
-   streamlit run dashboard.py
-   ```
+## A real city
 
-2. Open your browser and navigate to the URL shown in the terminal (usually http://localhost:8501)
+This needs the full dependencies and a free TomTom key.
 
-3. In the sidebar:
-   - Specify the city to monitor (e.g., "Patan, Nepal")
-   - Adjust the number of vehicles to display (10-500)
-   - Click "Start Real-time Traffic Monitoring"
+```bash
+pip install -r requirements.txt
+export TOMTOM_API_KEY=your_key        # Windows: set TOMTOM_API_KEY=your_key
+streamlit run dashboard.py
+```
 
-### Running Simulations
+The key is read from `TOMTOM_API_KEY` (see `.env.example`). It is never written in the source.
+Train agents on a city from the command line with `python train.py`.
 
-1. For a quick test of the simulation:
-   ```bash
-   python simple_simulation_test.py
-   ```
+## Tests
 
-2. For detailed debugging:
-   ```bash
-   python debug_simulation.py
-   ```
-   
-   This will generate a timestamped log file with detailed simulation information.
+The suite is offline and fast:
 
-##  Project Structure
+```bash
+python -m unittest discover -s tests     # or: pytest tests/
+```
 
-- `dashboard.py`: Streamlit web interface for the traffic simulation
-- `simulation.py`: Core simulation logic and vehicle management
-- `traffic_signal.py`: Traffic signal controller with Q-learning agent
-- `rl_agent.py`: Implementation of the Q-learning algorithm
-- `road_network.py`: Handles road network data and real-time traffic updates
-- `visualization.py`: Visualization utilities for the road network and traffic
-- `debug_simulation.py`: Debugging tool for the simulation engine
-- `simple_simulation_test.py`: Basic test script for the simulation
-- `test_*.py`: Unit tests for various components
+It covers the Bellman update, the epsilon-greedy policy, the grid, the fixed-time baseline, a
+simulation that gets its vehicles home, and the benchmark.
+
+## Notes
+
+- Earlier versions of these files contained a hard-coded TomTom key. It has been removed; if you
+  cloned before that, treat the key as compromised and roll it.
+- The scripts named `test_*.py` in the project root are manual checks against the live OSMnx and
+  TomTom services, not part of the offline suite.

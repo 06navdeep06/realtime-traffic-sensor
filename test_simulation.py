@@ -13,7 +13,7 @@ logging.getLogger('osmnx').setLevel(logging.WARNING)
 
 def test_api():
     # Set the API key in the environment
-    os.environ['TOMTOM_API_KEY'] = 'tEZ8WgFXLuAuDjHmB3AB5y89ue31PsGL'
+    # Set TOMTOM_API_KEY in your environment before running this script.
     
     print("🚦 Testing Traffic Simulation Setup 🚦")
     print("=" * 50)

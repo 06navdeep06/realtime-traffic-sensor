@@ -102,13 +102,14 @@ class Vehicle:
 
 class Simulation:
     """Manages the state and progression of the traffic simulation."""
-    def __init__(self, graph: nx.MultiDiGraph, num_vehicles: int):
+    def __init__(self, graph: nx.MultiDiGraph, num_vehicles: int, signal_factory=None):
         if not isinstance(graph, (nx.MultiDiGraph, nx.DiGraph)):
             raise ValueError(f"Expected MultiDiGraph or DiGraph, got {type(graph)}")
         if num_vehicles <= 0:
             raise ValueError(f"num_vehicles must be positive, got {num_vehicles}")
             
         self.graph = graph
+        self.signal_factory = signal_factory or TrafficSignal
         self.nodes = list(graph.nodes)
         
         if not self.nodes:
@@ -124,7 +125,7 @@ class Simulation:
         
         for node in self.intersections:
             try:
-                self.traffic_signals[node] = TrafficSignal(node, graph)
+                self.traffic_signals[node] = self.signal_factory(node, graph)
             except Exception as e:
                 logger.warning(f"Failed to create traffic signal for node {node}: {e}")
 

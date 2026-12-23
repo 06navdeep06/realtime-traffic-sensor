@@ -16,7 +16,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Set your TomTom API key
-os.environ['TOMTOM_API_KEY'] = 'tEZ8WgFXLuAuDjHmB3AB5y89ue31PsGL'
+    # Set TOMTOM_API_KEY in your environment before running this script.
 
 def log_graph_info(graph):
     """Log detailed information about the graph"""

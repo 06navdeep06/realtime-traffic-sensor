@@ -56,8 +56,9 @@ init_session_state()
 # --- Sidebar Controls ---
 with st.sidebar:
     st.header("System Controls")
-    # Using the provided API key by default
-    st.session_state.api_key = "tEZ8WgFXLuAuDjHmB3AB5y89ue31PsGL"
+    st.session_state.api_key = st.text_input(
+        "TomTom API key", type="password", value=os.getenv("TOMTOM_API_KEY", ""),
+        help="Free key at developer.tomtom.com. Prefilled from TOMTOM_API_KEY if set.")
     
     # Location input with better guidance
     st.subheader("Location")

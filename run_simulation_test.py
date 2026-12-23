@@ -21,7 +21,7 @@ logging.getLogger('urllib3').setLevel(logging.WARNING)
 logging.getLogger('osmnx').setLevel(logging.WARNING)
 
 # Set your TomTom API key
-os.environ['TOMTOM_API_KEY'] = 'tEZ8WgFXLuAuDjHmB3AB5y89ue31PsGL'
+    # Set TOMTOM_API_KEY in your environment before running this script.
 
 def log_step(step_num, message):
     """Helper function to log steps with consistent formatting"""
